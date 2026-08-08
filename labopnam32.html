@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ລະບົບສົ່ງນ້ຳ - ຈັດການລູກຄ້າ</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+        }
+        body {
+            font-family: 'Phetsarath OT', Tahoma, sans-serif;
+            background: #f0f2f5;
+            padding: 10px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h2,
+        h3 {
+            color: #007bff;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 8px;
+        }
+        .tab-nav {
+            display: flex;
+            gap: 5px;
+            background: #e9ecef;
+            padding: 5px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            background: #007bff;
+            color: white;
+        }
+        .tab-btn:hover:not(.active) {
+            background: #dee2e6;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .grid-2,
+        .grid-3,
+        .grid-4,
+        .grid-5,
+        .grid-6 {
+            display: grid;
+            gap: 10px;
+        }
+        @media(min-width:768px) {
+            .grid-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+            .grid-3 {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+            .grid-4 {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+            }
+            .grid-6 {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 4px;
+            color: #333;
+        }
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+        }
+        button {
+            background: #28a745;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+        button:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 11px;
+            width: auto;
+            border-radius: 4px;
+        }
+        .btn-location {
+            background: #007bff;
+            padding: 8px 16px;
+            font-size: 13px;
+            white-space: nowrap;
+            width: auto;
+        }
+        .btn-location:hover {
+            background: #0056b3;
+        }
+        .btn-danger {
+            background: #dc3545;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .flex-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .flex-row input {
+            flex: 1;
+        }
+
+        .stock-section {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ffe69c;
+            margin-bottom: 20px;
+        }
+        .stock-card {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        .stock-card h5 {
+            margin: 0 0 5px 0;
+            font-size: 11px;
+            color: #666;
+        }
+        .stock-card p {
+            margin: 0;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .stock-card .low-stock {
+            color: #dc3545;
+            animation: blink 1s infinite;
+        }
+        .stock-card .success-stock {
+            color: #28a745;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .summary-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        @media(min-width:768px) {
+            .summary-box {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+        .card {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #007bff;
+        }
+        .card.success {
+            border-left-color: #28a745;
+        }
+        .card.info {
+            border-left-color: #17a2b8;
+        }
+        .card.danger {
+            border-left-color: #dc3545;
+        }
+        .card.warning {
+            border-left-color: #ffc107;
+        }
+        .card h4 {
+            margin: 0 0 3px 0;
+            font-size: 12px;
+            color: #555;
+        }
+        .card p {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+            font-size: 13px;
+        }
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        th {
+            background: #007bff;
+            color: white;
+            white-space: nowrap;
+        }
+        tr:hover {
+            background: #f1f9ff;
+        }
+        .table-striped tbody tr:nth-child(odd) {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            display: inline-block;
+        }
+        .badge-cash {
+            background: #28a745;
+        }
+        .badge-transfer {
+            background: #17a2b8;
+        }
+        .badge-credit {
+            background: #ffc107;
+            color: #333;
+        }
+        .badge-active {
+            background: #28a745;
+        }
+        .badge-inactive {
+            background: #dc3545;
+        }
+
+        .img-preview {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+        }
+
+        #loginOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        #loginOverlay.show {
+            display: flex;
+        }
+        .login-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            display: none;
+            max-width: 400px;
+        }
+        .toast.error {
+            background: #dc3545;
+        }
+        .toast.warning {
+            background: #ffc107;
+            color: #333;
+        }
+        .toast.info {
+            background: #17a2b8;
+        }
+
+        .customer-detail {
+            background: #e7f1ff;
+            border: 1px solid #b6d4fe;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            display: none;
+        }
+        .customer-detail.show {
+            display: block;
+        }
+        .customer-detail .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 20px;
+        }
+        .customer-detail .info-grid .label {
+            font-weight: bold;
+            color: #495057;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9998;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 16px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .header-actions button {
+            width: auto;
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+        .header-actions .btn-danger {
+            background: #dc3545;
+        }
+        .header-actions .btn-danger:hover {
+            background: #c82333;
+        }
+
+        /* Responsive fixes */
+        @media(max-width:768px) {
+            .grid-2,
+            .grid-3,
+            .grid-4,
+            .grid-5,
+            .grid-6 {
+                grid-template-columns: 1fr;
+            }
+            .tab-nav {
+                flex-direction: column;
+            }
+            .tab-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>⚠️ ຢືນຢັນການລຶບ</h3>
+            <p id="confirmMessage" style="margin:15px 0;font-size:15px;">ທ່ານຕ້ອງການລຶບລາຍການນີ້ແທ້ບໍ?</p>
+            <div style="display:flex;gap:10px;margin-top:15px;">
+                <button onclick="closeConfirmModal()" style="background:#6c757d;flex:1;">ຍົກເລີກ</button>
+                <button id="confirmDeleteBtn" style="background:#dc3545;flex:1;">ຢືນຢັນ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Overlay -->
+    <div id="loginOverlay" class="show">
+        <div class="login-box">
+            <h2>🔐 ເຂົ້າສູ່ລະບົບ</h2>
+            <div class="form-group"><label>ອີເມວ</label><input type="email" id="loginEmail" placeholder="your@email.com" /></div>
+            <div class="form-group"><label>ລະຫັດຜ່ານ</label><input type="password" id="loginPassword" placeholder="••••••••" /></div>
+            <button onclick="login()" id="loginBtn">ເຂົ້າສູ່ລະບົບ</button>
+            <div id="loginError" style="color:#dc3545;font-size:13px;margin-top:8px;text-align:center;"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="container" id="appContainer" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:15px;">
+            <h2 style="margin:0;">💧 ລະບົບສົ່ງນ້ຳ</h2>
+            <div class="header-actions">
+                <span id="userDisplay" style="font-weight:bold;color:#007bff;"></span>
+                <button onclick="logout()" class="btn-secondary" style="width:auto;padding:8px 16px;">ອອກ</button>
+            </div>
+        </div>
+
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('tab-order', this)">📦 ບັນທຶກການສົ່ງ</button>
+            <button class="tab-btn" onclick="switchTab('tab-history', this)">📋 ປະຫວັດ</button>
+            <button class="tab-btn" onclick="switchTab('tab-monthly', this)">📊 ລາຍງານເດືອນ</button>
+            <button class="tab-btn" onclick="switchTab('tab-customers', this)">👥 ຈັດການລູກຄ້າ</button>
+        </div>
+
+        <!-- TAB 1: Order Form -->
+        <div id="tab-order" class="tab-content active">
+            <div class="stock-section">
+                <h3 style="color:#856404;">🚚 ປ້ອນນ້ຳຂຶ້ນລົດ (ປະຈຳວັນ)</h3>
+                <div class="grid-6">
+                    <div class="form-group"><label>ຖັງ 18.9L</label><input type="number" id="loadTank" value="0" min="0" oninput="saveStockLoad()" /></div>
+                    <div class="form-group"><label>📦 ຖັງເປົ່າ</label><input type="number" id="loadEmptyTank" value="0" min="0" oninput="saveStockLoad()" /></div>
+                    <div class="form-group"><label>250ml</label><input type="number" id="loadPack250" value="0" min="0" oninput="saveStockLoad()" /></div>
+                    <div class="form-group"><label>600ml</label><input type="number" id="loadPack600" value="0" min="0" oninput="saveStockLoad()" /></div>
+                    <div class="form-group"><label>2000ml</label><input type="number" id="loadPack2000" value="0" min="0" oninput="saveStockLoad()" /></div>
+                    <div class="form-group"><label>ນ້ຳດ່າງ</label><input type="number" id="loadAlkaline" value="0" min="0" oninput="saveStockLoad()" /></div>
+                </div>
+                <h4 style="margin:10px 0 5px;color:#856404;">📊 ຍອດຄົງເຫຼືອບົນລົດ</h4>
+                <div class="grid-6" id="stockRemaining">
+                    <div class="stock-card"><h5>ຖັງນ້ຳ</h5><p>0</p></div>
+                    <div class="stock-card"><h5>ຖັງເປົ່າ</h5><p>0</p></div>
+                    <div class="stock-card"><h5>250ml</h5><p>0</p></div>
+                    <div class="stock-card"><h5>600ml</h5><p>0</p></div>
+                    <div class="stock-card"><h5>2000ml</h5><p>0</p></div>
+                    <div class="stock-card"><h5>ນ້ຳດ່າງ</h5><p>0</p></div>
+                </div>
+            </div>
+
+            <h3>📦 ຟອມບັນທຶກການຈັດສົ່ງ</h3>
+            <form id="waterForm">
+                <div class="grid-3">
+                    <div class="form-group"><label>ວັນທີ</label><input type="date" id="orderDate" required onchange="loadStockLoad()" /></div>
+                    <div class="form-group"><label>ຊື່ລູກຄ້າ</label>
+                        <input type="text" id="customerName" list="customerList" placeholder="ພິມຊື່..." required oninput="onCustomerNameInput()" />
+                        <datalist id="customerList"></datalist>
+                    </div>
+                    <div class="form-group"><label>ສິນຄ້າ</label>
+                        <select id="productType" onchange="handleProductChange()">
+                            <option value="ນ້ຳຖັງ 18,9 ລິດ" data-price="28000" data-type="tank">ຖັງ 28,000</option>
+                            <option value="ນ້ຳຕຸກຈິວ 250ml" data-price="41000" data-type="pack">250ml 41,000</option>
+                            <option value="ນ້ຳຕຸກກາງ 600ml" data-price="45000" data-type="pack">600ml 45,000</option>
+                            <option value="ນ້ຳຕຸກໃຫຍ່ 2000ml" data-price="51000" data-type="pack">2000ml 51,000</option>
+                            <option value="ນ້ຳດ່າງ" data-price="88000" data-type="pack">ນ້ຳດ່າງ 88,000</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group"><label>ຈຳນວນສົ່ງ</label><input type="number" id="qtySent" min="0" value="1" required oninput="calculateTotal()" /></div>
+                    <div class="form-group"><label>ຖັງເປົ່າເກັບຄືນ</label><input type="number" id="qtyReturn" min="0" value="0" oninput="calculateTotal()" /></div>
+                    <div class="form-group"><label><input type="checkbox" id="isNewCustomer" onchange="toggleDeposit()" /> ລູກຄ້າໃໝ່ (ຈຳຕຸກ 50,000)</label>
+                        <input type="number" id="depositPrice" min="0" value="0" disabled oninput="calculateTotal()" />
+                    </div>
+                </div>
+
+                <div id="customerDetail" class="customer-detail"></div>
+
+                <div class="grid-2" style="background:#f8f9fa;padding:10px;border-radius:6px;border:1px dashed #007bff;">
+                    <div class="form-group"><label>📷 ຮູບລູກຄ້າ</label>
+                        <input type="file" id="customerPhoto" accept="image/*" onchange="handleCustomerPhoto(event)" />
+                        <img id="customerPhotoPreview" style="display:none;max-width:80px;max-height:80px;margin-top:6px;border-radius:6px;" />
+                    </div>
+                    <div class="form-group"><label>📍 Google Maps
+                            <div class="flex-row">
+                                <input type="url" id="customerMapUrl" placeholder="https://maps.google.com/?q=..." />
+                                <button type="button" class="btn-location" onclick="getCurrentLocation()">📍 ຊອກຫາ</button>
+                            </div>
+                        </label>
+                        <button type="button" onclick="saveCustomer()" style="background:#007bff;margin-top:8px;">💾 ບັນທຶກຂໍ້ມູນລູກຄ້າ</button>
+                    </div>
+                </div>
+
+                <!-- Hidden inputs for customer details -->
+                <div style="display:none;">
+                    <input type="text" id="customerPhone" />
+                    <input type="text" id="customerVillage" />
+                    <input type="text" id="customerDistrict" />
+                    <input type="text" id="customerProvince" />
+                </div>
+
+                <div class="grid-3" style="margin-top:10px;">
+                    <div class="form-group"><label style="color:#28a745;">ຍອດເງິນລວມ</label><input type="number" id="totalPrice" readonly style="background:#e8f5e9;font-weight:bold;font-size:16px;" /></div>
+                    <div class="form-group"><label>ການຊຳລະ</label>
+                        <select id="paymentMethod">
+                            <option value="ເງິນສົດ">ເງິນສົດ</option>
+                            <option value="ເງິນໂອນ">ເງິນໂອນ</option>
+                            <option value="ຕິດໜີ້">ຕິດໜີ້</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>ໝາຍເຫດ</label><input type="text" id="orderNote" placeholder="..." /></div>
+                </div>
+                <button type="submit" id="submitOrderBtn">💾 ບັນທຶກຄຳສັ່ງ (ຕັດສະຕັອກທັນທີ)</button>
+            </form>
+        </div>
+
+        <!-- TAB 2: History -->
+        <div id="tab-history" class="tab-content">
+            <div style="background:#e7f1ff;padding:15px;border-radius:8px;margin-bottom:15px;">
+                <div class="grid-3">
+                    <div class="form-group"><label>📅 ວັນທີ</label><input type="date" id="filterDate" onchange="loadOrders()" /></div>
+                    <div class="form-group"><label>🔍 ຄົ້ນຫາ</label><input type="text" id="searchInput" placeholder="ຊື່ລູກຄ້າ..." onkeyup="loadOrders()" /></div>
+                    <div class="form-group"><label>⏳ ຊ່ວງ</label>
+                        <select id="periodFilter" onchange="loadOrders()">
+                            <option value="today">ມື້ນີ້</option>
+                            <option value="all" selected>ທຸກວັນຕາມວັນທີ</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="summary-box">
+                <div class="card success"><h4>ຍອດຂາຍນ້ຳ</h4><p id="sumWaterSales">0 ກີບ</p></div>
+                <div class="card info"><h4>ຍອດຈຳຕຸກ</h4><p id="sumDepositSales">0 ກີບ</p></div>
+                <div class="card warning"><h4>ລວມຮັບ</h4><p id="sumGrandTotal">0 ກີບ</p></div>
+                <div class="card danger"><h4>ຄ້າງຖັງເປົ່າ</h4><p id="sumBottleBalance">0 ໜ່ວຍ</p></div>
+                <div class="card"><h4>ລາຍການ</h4><p id="sumOrdersCount">0</p></div>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ວັນທີ</th><th>ລູກຄ້າ</th><th>ສິນຄ້າ</th><th>ສົ່ງ</th><th>ຄືນ</th><th>ຄ້າງ</th><th>ຍອດນ້ຳ</th><th>ຈຳຕຸກ</th><th>ລວມ</th><th>ຊຳລະ</th><th>ຈັດການ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orderTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 3: Monthly Report -->
+        <div id="tab-monthly" class="tab-content">
+            <h3>📈 ລາຍງານຍອດຂາຍເປັນເດືອນ</h3>
+            <div class="form-group" style="max-width:300px;">
+                <label>ປີ</label><select id="reportYear" onchange="loadMonthlyReport()"></select>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>ເດືອນ</th><th>ຈຳນວນ</th><th>ຍອດຂາຍນ້ຳ</th><th>ຍອດຈຳຕຸກ</th><th>ລວມທັງໝົດ</th></tr></thead>
+                    <tbody id="monthlyTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 4: Customers -->
+        <div id="tab-customers" class="tab-content">
+            <h3>👥 ຈັດການຂໍ້ມູນລູກຄ້າ</h3>
+            <div style="background:#e7f1ff;padding:15px;border-radius:8px;margin-bottom:15px;">
+                <div class="grid-2">
+                    <div class="form-group"><label>🔍 ຄົ້ນຫາລູກຄ້າ</label>
+                        <input type="text" id="customerSearchInput" placeholder="ພິມຊື່..." onkeyup="loadAllCustomers()" />
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>ຊື່</th><th>ເບີໂທ</th><th>ບ້ານ</th><th>ເມືອງ</th><th>ແຂວງ</th><th>ສະຖານະ</th><th>ຄຳສັ່ງ</th><th>ຍອດໃຊ້</th><th>ຈັດການ</th></tr>
+                    </thead>
+                    <tbody id="customerTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- ===== JAVASCRIPT ທີ່ປັບປຸງສົມບູນ ===== -->
+    <!-- ============================================ -->
+    <script>
+        // ===== Supabase Config =====
+        const SUPABASE_URL = 'https://mwczsgwgjhtfjbuhaudz.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im13Y3pzZ3dnamh0ZmpidWhhdWR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxOTc4MjAsImV4cCI6MjEwMTc3MzgyMH0.S2ZF1VLOtslbagebkWNLNVT5CxLA-NiMSXcxFrn1uMg';
+
+        const { createClient } = supabase;
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ===== Global Variables =====
+        let currentUser = null;
+        let imageFile = null;
+        let currentCustomerId = null;
+        let deleteTargetId = null;
+        let deleteTargetType = null;
+        let editingOrderId = null;
+        const DEPOSIT_PRICE = 50000;
+
+        // ===== Toast System =====
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = 'toast';
+            if (type === 'error') toast.classList.add('error');
+            else if (type === 'warning') toast.classList.add('warning');
+            else if (type === 'info') toast.classList.add('info');
+            toast.style.display = 'block';
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => { toast.style.display = 'none'; }, 3500);
+        }
+
+        // ===== Loading Button =====
+        function setLoading(btn, loading) {
+            if (loading) {
+                btn._origText = btn.innerHTML;
+                btn.innerHTML = '<span class="spinner"></span> ກຳລັງດຳເນີນ...';
+                btn.disabled = true;
+            } else {
+                btn.innerHTML = btn._origText || 'ບັນທຶກ';
+                btn.disabled = false;
+            }
+        }
+
+        // ===== Confirm Modal =====
+        function openConfirmModal(message, targetId, targetType) {
+            document.getElementById('confirmMessage').textContent = message;
+            deleteTargetId = targetId;
+            deleteTargetType = targetType;
+            document.getElementById('confirmModal').classList.add('show');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('show');
+            deleteTargetId = null;
+            deleteTargetType = null;
+        }
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', async function() {
+            if (deleteTargetType === 'customer') {
+                await confirmDeleteCustomer(deleteTargetId);
+            } else if (deleteTargetType === 'order') {
+                await confirmDeleteOrder(deleteTargetId);
+            }
+            closeConfirmModal();
+        });
+
+        // ===== Auth =====
+        async function checkSession() {
+            try {
+                const { data: { session }, error } = await supabaseClient.auth.getSession();
+                if (error || !session) {
+                    const { data: refreshData, error: refreshError } = await supabaseClient.auth.refreshSession();
+                    if (refreshError || !refreshData.session) {
+                        logout();
+                        return false;
+                    }
+                    currentUser = refreshData.session.user;
+                    return true;
+                }
+                currentUser = session.user;
+                return true;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const btn = document.getElementById('loginBtn');
+            setLoading(btn, true);
+            document.getElementById('loginError').textContent = '';
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            setLoading(btn, false);
+
+            if (error) {
+                document.getElementById('loginError').textContent = '❌ ' + error.message;
+                return;
+            }
+            currentUser = data.user;
+            await initApp();
+        }
+
+        async function logout() {
+            await supabaseClient.auth.signOut();
+            localStorage.clear();
+            sessionStorage.clear();
+            document.getElementById('loginOverlay').classList.add('show');
+            document.getElementById('appContainer').style.display = 'none';
+            showToast('ອອກຈາກລະບົບແລ້ວ', 'info');
+        }
+
+        // ===== Init App =====
+        async function initApp() {
+            if (!await checkSession()) return;
+            document.getElementById('loginOverlay').classList.remove('show');
+            document.getElementById('appContainer').style.display = 'block';
+            document.getElementById('userDisplay').textContent = '👤 ' + currentUser.email;
+
+            const today = new Date().toLocaleDateString('fr-CA');
+            document.getElementById('orderDate').value = today;
+            document.getElementById('filterDate').value = today;
+
+            const yearSelect = document.getElementById('reportYear');
+            const currentYear = new Date().getFullYear();
+            yearSelect.innerHTML = '';
+            for (let y = currentYear; y >= 2020; y--) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y;
+                yearSelect.appendChild(opt);
+            }
+            yearSelect.value = currentYear;
+
+            handleProductChange();
+            await loadStockLoad();
+            await loadOrders();
+            await loadCustomersList();
+            showToast('ເຂົ້າສູ່ລະບົບສຳເລັດ', 'success');
+        }
+
+        // ===== Tab Switching =====
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+            if (tabId === 'tab-monthly') loadMonthlyReport();
+            if (tabId === 'tab-customers') loadAllCustomers();
+        }
+
+        // ===== GPS Location =====
+        function getCurrentLocation() {
+            if (!navigator.geolocation) {
+                showToast('ອຸປະກອນບໍ່ຮອງຮັບ GPS', 'error');
+                return;
+            }
+            showToast('⏳ ກຳລັງຊອກຫາຕຳແໜ່ງ...', 'info');
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    const mapUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
+                    document.getElementById('mapUrl').value = mapUrl;
+                    document.getElementById('customerMapUrl').value = mapUrl;
+                    showToast('✅ ໄດ້ຕຳແໜ່ງແລ້ວ', 'success');
+                },
+                (error) => {
+                    showToast('ບໍ່ສາມາດຊອກຫາ GPS ໄດ້: ' + error.message, 'error');
+                }, { enableHighAccuracy: true, timeout: 15000 }
+            );
+        }
+
+        // ===== Stock Management =====
+        async function saveStockLoad() {
+            calculateStockRemaining();
+            clearTimeout(window._stockTimeout);
+            window._stockTimeout = setTimeout(async () => {
+                if (!await checkSession()) return;
+                const date = document.getElementById('orderDate').value;
+                if (!date) return;
+                const stockData = {
+                    date,
+                    tank: parseInt(document.getElementById('loadTank').value) || 0,
+                    empty_tank: parseInt(document.getElementById('loadEmptyTank').value) || 0,
+                    pack250: parseInt(document.getElementById('loadPack250').value) || 0,
+                    pack600: parseInt(document.getElementById('loadPack600').value) || 0,
+                    pack2000: parseInt(document.getElementById('loadPack2000').value) || 0,
+                    alkaline: parseInt(document.getElementById('loadAlkaline').value) || 0,
+                    updated_at: new Date().toISOString()
+                };
+                const { error } = await supabaseClient.from('daily_stocks').upsert(stockData, { onConflict: 'date' });
+                if (error) {
+                    console.error('Save stock error:', error);
+                }
+            }, 500);
+        }
+
+        async function loadStockLoad() {
+            if (!await checkSession()) return;
+            const date = document.getElementById('orderDate').value;
+            if (!date) return;
+            const { data, error } = await supabaseClient.from('daily_stocks').select('*').eq('date', date).maybeSingle();
+            if (error) {
+                console.error('Load stock error:', error);
+                return;
+            }
+            if (data) {
+                document.getElementById('loadTank').value = data.tank || 0;
+                document.getElementById('loadEmptyTank').value = data.empty_tank || 0;
+                document.getElementById('loadPack250').value = data.pack250 || 0;
+                document.getElementById('loadPack600').value = data.pack600 || 0;
+                document.getElementById('loadPack2000').value = data.pack2000 || 0;
+                document.getElementById('loadAlkaline').value = data.alkaline || 0;
+            } else {
+                ['loadTank', 'loadEmptyTank', 'loadPack250', 'loadPack600', 'loadPack2000', 'loadAlkaline']
+                .forEach(id => document.getElementById(id).value = 0);
+            }
+            await calculateStockRemaining();
+        }
+
+        async function calculateStockRemaining() {
+            const date = document.getElementById('orderDate').value;
+            if (!date) return;
+
+            const load = {
+                tank: parseInt(document.getElementById('loadTank').value) || 0,
+                empty: parseInt(document.getElementById('loadEmptyTank').value) || 0,
+                p250: parseInt(document.getElementById('loadPack250').value) || 0,
+                p600: parseInt(document.getElementById('loadPack600').value) || 0,
+                p2000: parseInt(document.getElementById('loadPack2000').value) || 0,
+                alkaline: parseInt(document.getElementById('loadAlkaline').value) || 0
+            };
+
+            const { data: orders } = await supabaseClient.from('orders').select('*').eq('date', date);
+            let sold = { tank: 0, empty: 0, p250: 0, p600: 0, p2000: 0, alkaline: 0 };
+
+            if (orders) {
+                orders.forEach(o => {
+                    if (o.product === 'ນ້ຳຖັງ 18,9 ລິດ') {
+                        sold.tank += o.sent || 0;
+                        sold.empty += o.return_qty || 0;
+                    } else if (o.product === 'ນ້ຳຕຸກຈິວ 250ml') sold.p250 += o.sent || 0;
+                    else if (o.product === 'ນ້ຳຕຸກກາງ 600ml') sold.p600 += o.sent || 0;
+                    else if (o.product === 'ນ້ຳຕຸກໃຫຍ່ 2000ml') sold.p2000 += o.sent || 0;
+                    else if (o.product === 'ນ້ຳດ່າງ') sold.alkaline += o.sent || 0;
+                });
+            }
+
+            const remain = {
+                tank: Math.max(0, load.tank - sold.tank),
+                empty: Math.max(0, load.empty + sold.empty - sold.tank),
+                p250: Math.max(0, load.p250 - sold.p250),
+                p600: Math.max(0, load.p600 - sold.p600),
+                p2000: Math.max(0, load.p2000 - sold.p2000),
+                alkaline: Math.max(0, load.alkaline - sold.alkaline)
+            };
+
+            const getClass = (val, threshold = 0) => {
+                if (val <= threshold) return 'low-stock';
+                if (val <= 5) return 'warning-stock';
+                return 'success-stock';
+            };
+
+            document.getElementById('stockRemaining').innerHTML = `
+                <div class="stock-card"><h5>ຖັງນ້ຳ</h5><p class="${getClass(remain.tank)}">${remain.tank}</p></div>
+                <div class="stock-card"><h5>ຖັງເປົ່າ</h5><p>${remain.empty}</p></div>
+                <div class="stock-card"><h5>250ml</h5><p class="${getClass(remain.p250)}">${remain.p250}</p></div>
+                <div class="stock-card"><h5>600ml</h5><p class="${getClass(remain.p600)}">${remain.p600}</p></div>
+                <div class="stock-card"><h5>2000ml</h5><p class="${getClass(remain.p2000)}">${remain.p2000}</p></div>
+                <div class="stock-card"><h5>ນ້ຳດ່າງ</h5><p class="${getClass(remain.alkaline)}">${remain.alkaline}</p></div>
+            `;
+            return remain;
+        }
+
+        // ===== Form Helpers =====
+        function handleProductChange() {
+            const sel = document.getElementById('productType');
+            const isTank = sel.options[sel.selectedIndex].dataset.type === 'tank';
+            document.getElementById('qtyReturn').disabled = !isTank;
+            document.getElementById('isNewCustomer').disabled = !isTank;
+            if (!isTank) {
+                document.getElementById('isNewCustomer').checked = false;
+                document.getElementById('depositPrice').value = 0;
+                document.getElementById('depositPrice').disabled = true;
+            }
+            calculateTotal();
+        }
+
+        function toggleDeposit() {
+            const checked = document.getElementById('isNewCustomer').checked;
+            const qty = parseInt(document.getElementById('qtySent').value) || 0;
+            const input = document.getElementById('depositPrice');
+            if (checked) {
+                input.disabled = false;
+                input.value = qty * DEPOSIT_PRICE;
+            } else {
+                input.disabled = true;
+                input.value = 0;
+            }
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const sel = document.getElementById('productType');
+            const price = parseFloat(sel.options[sel.selectedIndex].dataset.price) || 0;
+            const qty = parseInt(document.getElementById('qtySent').value) || 0;
+            const deposit = parseFloat(document.getElementById('depositPrice').value) || 0;
+            const total = (price * qty) + deposit;
+            document.getElementById('totalPrice').value = total.toLocaleString();
+            return total;
+        }
+
+        // ===== Customer Management =====
+        async function onCustomerNameInput() {
+            const name = document.getElementById('customerName').value.trim();
+            const detailDiv = document.getElementById('customerDetail');
+            if (!name) {
+                detailDiv.classList.remove('show');
+                currentCustomerId = null;
+                return;
+            }
+            const { data, error } = await supabaseClient.from('customers').select('*').ilike('name', name).maybeSingle();
+            if (error || !data) {
+                detailDiv.classList.remove('show');
+                currentCustomerId = null;
+                return;
+            }
+            currentCustomerId = data.id;
+            document.getElementById('customerPhone').value = data.phone || '';
+            document.getElementById('customerVillage').value = data.village || '';
+            document.getElementById('customerDistrict').value = data.district || '';
+            document.getElementById('customerProvince').value = data.province || '';
+            document.getElementById('customerMapUrl').value = data.map_url || '';
+
+            detailDiv.innerHTML = `
+                <div class="info-grid">
+                    <span class="label">📞 ເບີໂທ:</span><span>${data.phone || '-'}</span>
+                    <span class="label">🏠 ບ້ານ:</span><span>${data.village || '-'}</span>
+                    <span class="label">🏛️ ເມືອງ:</span><span>${data.district || '-'}</span>
+                    <span class="label">🗺️ ແຂວງ:</span><span>${data.province || '-'}</span>
+                    <span class="label">📦 ສັ່ງຊື້:</span><span>${data.total_orders || 0} ຄັ້ງ</span>
+                    <span class="label">💰 ຍອດໃຊ້:</span><span>${(data.total_spent || 0).toLocaleString()} ກີບ</span>
+                </div>
+            `;
+            detailDiv.classList.add('show');
+        }
+
+        function handleCustomerPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            imageFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = document.getElementById('customerPhotoPreview');
+                img.src = e.target.result;
+                img.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function uploadCustomerImage() {
+            if (!imageFile) return null;
+            try {
+                const ext = imageFile.name.split('.').pop();
+                const fileName = `public/customer_${Date.now()}.${ext}`;
+                const { error } = await supabaseClient.storage.from('order-images').upload(fileName, imageFile);
+                if (error) throw error;
+                const { data } = supabaseClient.storage.from('order-images').getPublicUrl(fileName);
+                return data.publicUrl;
+            } catch (err) {
+                console.error('Upload error:', err);
+                showToast('ອັບໂຫລດຮູບບໍ່ສຳເລັດ', 'error');
+                return null;
+            }
+        }
+
+        async function saveCustomer() {
+            if (!await checkSession()) return;
+            const name = document.getElementById('customerName').value.trim();
+            if (!name) { showToast('ກະລຸນາໃສ່ຊື່ລູກຄ້າ', 'error'); return; }
+
+            const btn = event.target;
+            setLoading(btn, true);
+
+            try {
+                const customerData = {
+                    name,
+                    phone: document.getElementById('customerPhone').value.trim(),
+                    village: document.getElementById('customerVillage').value.trim(),
+                    district: document.getElementById('customerDistrict').value.trim(),
+                    province: document.getElementById('customerProvince').value.trim(),
+                    map_url: document.getElementById('customerMapUrl').value.trim(),
+                    updated_at: new Date().toISOString()
+                };
+
+                if (imageFile) {
+                    const imageUrl = await uploadCustomerImage();
+                    if (imageUrl) customerData.image_url = imageUrl;
+                }
+
+                if (currentCustomerId) {
+                    await supabaseClient.from('customers').update(customerData).eq('id', currentCustomerId);
+                } else {
+                    customerData.created_at = new Date().toISOString();
+                    const { data } = await supabaseClient.from('customers').insert([customerData]).select();
+                    if (data && data.length > 0) currentCustomerId = data[0].id;
+                }
+                showToast('✅ ບັນທຶກຂໍ້ມູນລູກຄ້າສຳເລັດ', 'success');
+                await loadCustomersList();
+                await onCustomerNameInput();
+            } catch (err) {
+                showToast('❌ ບັນທຶກບໍ່ສຳເລັດ: ' + err.message, 'error');
+            }
+            setLoading(btn, false);
+        }
+
+        async function loadCustomersList() {
+            const { data, error } = await supabaseClient.from('customers').select('name').order('name');
+            if (error) return;
+            const datalist = document.getElementById('customerList');
+            datalist.innerHTML = '';
+            data.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.name;
+                datalist.appendChild(opt);
+            });
+        }
+
+        // ===== Orders =====
+        document.getElementById('waterForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!await checkSession()) return;
+
+            const name = document.getElementById('customerName').value.trim();
+            if (!name) { showToast('ກະລຸນາໃສ່ຊື່ລູກຄ້າ', 'error'); return; }
+
+            const btn = document.getElementById('submitOrderBtn');
+            setLoading(btn, true);
+
+            try {
+                // Ensure customer exists
+                if (!currentCustomerId) {
+                    const { data: existing } = await supabaseClient.from('customers').select('id').ilike('name', name)
+                        .maybeSingle();
+                    if (existing) {
+                        currentCustomerId = existing.id;
+                    } else {
+                        const { data: newCust } = await supabaseClient.from('customers').insert([{ name,
+                            created_at: new Date().toISOString() }]).select();
+                        if (newCust) currentCustomerId = newCust[0].id;
+                    }
+                }
+
+                const sel = document.getElementById('productType');
+                const product = sel.value;
+                const type = sel.options[sel.selectedIndex].dataset.type;
+                const price = parseFloat(sel.options[sel.selectedIndex].dataset.price) || 0;
+                const sent = parseInt(document.getElementById('qtySent').value) || 0;
+                const isNew = document.getElementById('isNewCustomer').checked;
+                const returnQty = (type === 'tank') ? (parseInt(document.getElementById('qtyReturn').value) || 0) : 0;
+                const deposit = isNew ? (parseFloat(document.getElementById('depositPrice').value) || 0) : 0;
+                const total = (price * sent) + deposit;
+
+                const orderData = {
+                    date: document.getElementById('orderDate').value,
+                    customer_id: currentCustomerId,
+                    customer_name: name,
+                    product: product,
+                    category: type,
+                    is_new_customer: isNew,
+                    sent: sent,
+                    return_qty: returnQty,
+                    balance: (type === 'tank') ? sent - returnQty : 0,
+                    water_sales: price * sent,
+                    deposit: deposit,
+                    price: total,
+                    payment: document.getElementById('paymentMethod').value,
+                    map_url: document.getElementById('mapUrl').value,
+                    note: document.getElementById('orderNote').value.trim()
+                };
+
+                if (editingOrderId) {
+                    await supabaseClient.from('orders').update(orderData).eq('id', editingOrderId);
+                    showToast('✅ ແກ້ໄຂຄຳສັ່ງຊື້ສຳເລັດ', 'success');
+                    editingOrderId = null;
+                    document.getElementById('submitOrderBtn').textContent = '💾 ບັນທຶກຄຳສັ່ງ (ຕັດສະຕັອກທັນທີ)';
+                } else {
+                    await supabaseClient.from('orders').insert([orderData]);
+                    showToast('✅ ບັນທຶກສຳເລັດ', 'success');
+                }
+
+                // Reset Form
+                document.getElementById('qtySent').value = '1';
+                document.getElementById('qtyReturn').value = '0';
+                document.getElementById('isNewCustomer').checked = false;
+                document.getElementById('depositPrice').value = '0';
+                document.getElementById('depositPrice').disabled = true;
+                document.getElementById('mapUrl').value = '';
+                document.getElementById('orderNote').value = '';
+
+                await loadStockLoad();
+                await loadOrders();
+
+            } catch (err) {
+                showToast('❌ ' + err.message, 'error');
+            }
+            setLoading(btn, false);
+        });
+
+        async function editOrder(id) {
+            if (!await checkSession()) return;
+            const { data, error } = await supabaseClient.from('orders').select('*').eq('id', id).single();
+            if (error || !data) { showToast('ບໍ່ພົບຂໍ້ມູນ', 'error'); return; }
+
+            editingOrderId = data.id;
+            document.getElementById('orderDate').value = data.date;
+            document.getElementById('customerName').value = data.customer_name;
+            document.getElementById('productType').value = data.product;
+            document.getElementById('qtySent').value = data.sent;
+            document.getElementById('qtyReturn').value = data.return_qty || 0;
+            document.getElementById('isNewCustomer').checked = data.is_new_customer || false;
+            document.getElementById('depositPrice').value = data.deposit || 0;
+            document.getElementById('paymentMethod').value = data.payment;
+            document.getElementById('mapUrl').value = data.map_url || '';
+            document.getElementById('orderNote').value = data.note || '';
+
+            toggleDeposit();
+            handleProductChange();
+            await onCustomerNameInput();
+
+            document.getElementById('submitOrderBtn').textContent = '💾 ບັນທຶກການແກ້ໄຂ';
+            document.querySelector('.tab-btn[onclick*="tab-order"]').click();
+            showToast('🔄 ກຳລັງແກ້ໄຂລາຍການ ID: ' + id, 'warning');
+        }
+
+        async function loadOrders() {
+            if (!await checkSession()) return;
+            const filterDate = document.getElementById('filterDate').value;
+            const search = document.getElementById('searchInput').value.trim();
+            const period = document.getElementById('periodFilter').value;
+
+            let query = supabaseClient.from('orders').select('*').order('date', { ascending: false });
+            const todayStr = new Date().toLocaleDateString('fr-CA');
+
+            if (period === 'today') query = query.eq('date', todayStr);
+            else if (filterDate && period === 'all') query = query.eq('date', filterDate);
+
+            if (search) query = query.ilike('customer_name', `%${search}%`);
+
+            const { data: orders, error } = await query;
+            if (error) {
+                console.error('Load orders error:', error);
+                return;
+            }
+
+            const tbody = document.getElementById('orderTableBody');
+            tbody.innerHTML = '';
+            let totalWater = 0,
+                totalDeposit = 0,
+                grandTotal = 0,
+                totalBalance = 0;
+
+            if (!orders || orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" class="no-data">📭 ບໍ່ມີຂໍ້ມູນ</td></tr>';
+            }
+
+            orders.forEach(o => {
+                totalWater += o.water_sales || 0;
+                totalDeposit += o.deposit || 0;
+                grandTotal += o.price || 0;
+                if (o.category === 'tank') totalBalance += o.balance || 0;
+
+                const paymentBadge = o.payment === 'ເງິນສົດ' ? 'badge-cash' : o.payment === 'ເງິນໂອນ' ?
+                    'badge-transfer' : 'badge-credit';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${o.date}</td>
+                        <td><strong>${o.customer_name}</strong></td>
+                        <td>${o.product}</td>
+                        <td>${o.sent}</td>
+                        <td>${o.return_qty}</td>
+                        <td style="color:${o.balance > 0 ? 'red' : 'green'};font-weight:bold;">${o.balance}</td>
+                        <td>${(o.water_sales || 0).toLocaleString()}</td>
+                        <td>${(o.deposit || 0).toLocaleString()}</td>
+                        <td>${(o.price || 0).toLocaleString()}</td>
+                        <td><span class="badge ${paymentBadge}">${o.payment}</span></td>
+                        <td>
+                            <button onclick="editOrder(${o.id})" class="btn-sm" style="background:#17a2b8;">✏️</button>
+                            <button onclick="deleteOrder(${o.id})" class="btn-sm btn-danger">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('sumWaterSales').textContent = totalWater.toLocaleString() + ' ກີບ';
+            document.getElementById('sumDepositSales').textContent = totalDeposit.toLocaleString() + ' ກີບ';
+            document.getElementById('sumGrandTotal').textContent = grandTotal.toLocaleString() + ' ກີບ';
+            document.getElementById('sumBottleBalance').textContent = totalBalance.toLocaleString() + ' ໜ່ວຍ';
+            document.getElementById('sumOrdersCount').textContent = orders ? orders.length : 0;
+        }
+
+        // ===== Monthly Report =====
+        async function loadMonthlyReport() {
+            if (!await checkSession()) return;
+            const year = document.getElementById('reportYear').value;
+            const { data: orders } = await supabaseClient.from('orders').select('*');
+            const months = ['ມັງກອນ', 'ກຸມພາ', 'ມີນາ', 'ເມສາ', 'ພຶດສະພາ', 'ມິຖຸນາ',
+                'ກໍລະກົດ', 'ສິງຫາ', 'ກັນຍາ', 'ຕຸລາ', 'ພະຈິກ', 'ທັນວາ'
+            ];
+            const tbody = document.getElementById('monthlyTableBody');
+            tbody.innerHTML = '';
+            let grandTotalYear = 0,
+                grandOrdersYear = 0;
+
+            for (let i = 0; i < 12; i++) {
+                const prefix = `${year}-${String(i+1).padStart(2,'0')}`;
+                const filtered = (orders || []).filter(o => o.date && o.date.startsWith(prefix));
+                const water = filtered.reduce((s, o) => s + (o.water_sales || 0), 0);
+                const deposit = filtered.reduce((s, o) => s + (o.deposit || 0), 0);
+                const total = water + deposit;
+                grandTotalYear += total;
+                grandOrdersYear += filtered.length;
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="font-weight:bold;background:#f8f9fa;">${months[i]} (${year})</td>
+                        <td>${filtered.length}</td>
+                        <td style="color:#28a745;">${water.toLocaleString()}</td>
+                        <td style="color:#17a2b8;">${deposit.toLocaleString()}</td>
+                        <td style="font-weight:bold;color:#007bff;">${total.toLocaleString()}</td>
+                    </tr>
+                `;
+            }
+
+            // ສະແດງຜົນລວມທັງປີ
+            tbody.innerHTML += `
+                <tr style="font-weight:bold;background:#e7f1ff;border-top:3px solid #007bff;">
+                    <td>📊 ລວມທັງປີ ${year}</td>
+                    <td>${grandOrdersYear}</td>
+                    <td style="color:#28a745;">${(orders || []).filter(o => o.date && o.date.startsWith(year)).reduce((s,o) => s + (o.water_sales || 0), 0).toLocaleString()}</td>
+                    <td style="color:#17a2b8;">${(orders || []).filter(o => o.date && o.date.startsWith(year)).reduce((s,o) => s + (o.deposit || 0), 0).toLocaleString()}</td>
+                    <td style="color:#007bff;font-size:18px;">${grandTotalYear.toLocaleString()}</td>
+                </tr>
+            `;
+        }
+
+        // ===== All Customers =====
+        async function loadAllCustomers() {
+            if (!await checkSession()) return;
+            const search = document.getElementById('customerSearchInput').value.trim();
+            let query = supabaseClient.from('customers').select('*').order('name');
+            if (search) query = query.ilike('name', `%${search}%`);
+
+            const { data, error } = await query;
+            if (error) return;
+
+            const tbody = document.getElementById('customerTableBody');
+            tbody.innerHTML = '';
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="no-data">📭 ບໍ່ມີລູກຄ້າ</td></tr>';
+                return;
+            }
+
+            data.forEach(c => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${c.name}</strong></td>
+                        <td>${c.phone || '-'}</td>
+                        <td>${c.village || '-'}</td>
+                        <td>${c.district || '-'}</td>
+                        <td>${c.province || '-'}</td>
+                        <td><span class="badge badge-active">ເຄື່ອນໄຫວ</span></td>
+                        <td>${c.total_orders || 0}</td>
+                        <td>${(c.total_spent || 0).toLocaleString()}</td>
+                        <td>
+                            <button onclick="editCustomer(${c.id})" class="btn-sm" style="background:#17a2b8;">✏️</button>
+                            <button onclick="deleteCustomer(${c.id})" class="btn-sm btn-danger">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function editCustomer(id) {
+            if (!await checkSession()) return;
+            const { data, error } = await supabaseClient.from('customers').select('*').eq('id', id).single();
+            if (error || !data) { showToast('ບໍ່ພົບຂໍ້ມູນ', 'error'); return; }
+
+            currentCustomerId = data.id;
+            document.getElementById('customerName').value = data.name;
+            document.getElementById('customerPhone').value = data.phone || '';
+            document.getElementById('customerVillage').value = data.village || '';
+            document.getElementById('customerDistrict').value = data.district || '';
+            document.getElementById('customerProvince').value = data.province || '';
+            document.getElementById('customerMapUrl').value = data.map_url || '';
+
+            document.querySelector('.tab-btn[onclick*="tab-order"]').click();
+            showToast('🔄 ກຳລັງແກ້ໄຂຂໍ້ມູນລູກຄ້າ: ' + data.name, 'warning');
+            await onCustomerNameInput();
+        }
+
+        function deleteCustomer(id) {
+            openConfirmModal('ຕ້ອງການລຶບລູກຄ້ານີ້ແທ້ບໍ? ຄຳສັ່ງທີ່ກ່ຽວຂ້ອງຈະຖືກລຶບອັດຕະໂນມັດ', id, 'customer');
+        }
+
+        async function confirmDeleteCustomer(id) {
+            try {
+                await supabaseClient.from('customers').delete().eq('id', id);
+                showToast('ລຶບລູກຄ້າສຳເລັດ', 'success');
+                await loadAllCustomers();
+                await loadCustomersList();
+            } catch (err) {
+                showToast('ລຶບບໍ່ສຳເລັດ: ' + err.message, 'error');
+            }
+        }
+
+        function deleteOrder(id) {
+            openConfirmModal('ຕ້ອງການລຶບຄຳສັ່ງນີ້ແທ້ບໍ?', id, 'order');
+        }
+
+        async function confirmDeleteOrder(id) {
+            try {
+                await supabaseClient.from('orders').delete().eq('id', id);
+                showToast('ລຶບຄຳສັ່ງສຳເລັດ', 'success');
+                await loadStockLoad();
+                await loadOrders();
+            } catch (err) {
+                showToast('ລຶບບໍ່ສຳເລັດ: ' + err.message, 'error');
+            }
+        }
+
+        // ===== Auto Login Check =====
+        window.addEventListener('load', async function() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session) {
+                await initApp();
+            } else {
+                document.getElementById('loginOverlay').classList.add('show');
+            }
+
+            // Enter key for login
+            document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') login();
+            });
+            document.getElementById('loginEmail').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') login();
+            });
+        });
+    </script>
+</body>
+</html>
